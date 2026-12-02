@@ -220,3 +220,46 @@ def select_policy_from_replay(policy_results: pd.DataFrame) -> tuple[str, bool]:
     )
     winner = candidates.sort_values("fallback_score").iloc[0]
     return str(winner.get("base_policy", winner["policy"])), True
+
+
+def evaluate_tuning_replay(
+    *,
+    tuning_horizon: pd.DataFrame,
+    tuning_forecast: ForecastOutput,
+    historical_reference: pd.DataFrame,
+    agents: pd.DataFrame,
+    config: AppConfig,
+    safety_policy_name: str,
+) -> tuple[pd.DataFrame, pd.DataFrame, str, bool]:
+    tuning_base_results, tuning_schedules, tuning_requirements = evaluate_policy_candidates(
+        horizon=tuning_horizon,
+        horizon_forecast=tuning_forecast,
+        historical_reference=historical_reference,
+        agents=agents,
+        config=config,
+        safety_policy_name=safety_policy_name,
+        seed=config.project.seed + 100_000,
+        replications=config.queue.policy_tuning_replications,
+    )
+    tuning_policy_results, _, _ = evaluate_recourse_aware_policy_candidates(
+        base_results=tuning_base_results,
+        schedules=tuning_schedules,
+        requirements=tuning_requirements,
+        horizon=tuning_horizon,
+        agents=agents,
+        config=config,
+        seed=config.project.seed + 200_000,
+        replications=config.queue.policy_tuning_replications,
+    )
+    selected_policy, policy_selection_fallback_used = select_policy_from_replay(
+        tuning_policy_results
+    )
+    tuning_policy_results["selected_for_frozen_evaluation"] = (
+        tuning_policy_results["base_policy"] == selected_policy
+    )
+    return (
+        tuning_base_results,
+        tuning_policy_results,
+        selected_policy,
+        policy_selection_fallback_used,
+    )

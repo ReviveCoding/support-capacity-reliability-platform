@@ -17,6 +17,7 @@ from support_capacity_reliability.optimization.shift_contract import (
 from support_capacity_reliability.queueing.erlang import required_agents_erlang_a
 from support_capacity_reliability.queueing.simulator import (
     MultiSkillVoiceSimulator,
+    SimAgent,
     agents_from_schedule,
 )
 
@@ -162,26 +163,16 @@ def schedule_coverage(
     return achieved, hard_violations, feasibility
 
 
-def _simulate_once(
+def _prepare_simulation(
     horizon: pd.DataFrame,
     schedule: pd.DataFrame,
     agents: pd.DataFrame,
     shift_mapping: dict[pd.Timestamp, str],
-    interval_minutes: int,
-    service_level_seconds: float,
-    seed: int,
-) -> dict[str, float]:
+) -> list[tuple[int, pd.DataFrame, list[SimAgent]]]:
     working = horizon.copy()
     working["timestamp"] = pd.to_datetime(working["timestamp"], utc=True)
     working["shift"] = working["timestamp"].map(shift_mapping)
-    offered_total = served_total = abandoned_total = 0
-    wait_values: list[float] = []
-    weighted_service = 0.0
-    weighted_answered_service = 0.0
-    weighted_utilization = 0.0
-    simulation_weight = 0
-    answered_weight = 0
-    all_flow_conserved = True
+    shifts = []
     for shift_idx, shift in enumerate(ordered_shifts(shift_mapping)):
         shift_frame = working[working["shift"] == shift]
         if shift_frame.empty:
@@ -192,6 +183,26 @@ def _simulate_once(
             patience_mean_seconds=("patience_mean_seconds", "mean"),
         )
         scheduled_agents = agents_from_schedule(schedule, agents, shift)
+        shifts.append((shift_idx, aggregated, scheduled_agents))
+    return shifts
+
+
+def _simulate_once(
+    *,
+    shifts: list[tuple[int, pd.DataFrame, list[SimAgent]]],
+    interval_minutes: int,
+    service_level_seconds: float,
+    seed: int,
+) -> dict[str, float]:
+    offered_total = served_total = abandoned_total = 0
+    wait_values: list[float] = []
+    weighted_service = 0.0
+    weighted_answered_service = 0.0
+    weighted_utilization = 0.0
+    simulation_weight = 0
+    answered_weight = 0
+    all_flow_conserved = True
+    for shift_idx, aggregated, scheduled_agents in shifts:
         simulator = MultiSkillVoiceSimulator(
             service_level_seconds=service_level_seconds,
             seed=seed + shift_idx,
@@ -298,13 +309,11 @@ def evaluate_existing_schedule(
         overtime_hourly_cost,
         shift_duration_hours,
     )
+    shifts = _prepare_simulation(horizon, schedule, agents, shift_mapping)
     replication_rows: list[dict[str, float]] = []
     for replication_id in range(max(1, int(replications))):
         row = _simulate_once(
-            horizon=horizon,
-            schedule=schedule,
-            agents=agents,
-            shift_mapping=shift_mapping,
+            shifts=shifts,
             interval_minutes=interval_minutes,
             service_level_seconds=service_level_seconds,
             seed=seed + 1009 * replication_id,
