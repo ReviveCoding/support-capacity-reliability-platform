@@ -71,8 +71,7 @@ from support_capacity_reliability.workflow.forecast_planning import (
 )
 from support_capacity_reliability.workflow.policy_selection import (
     evaluate_policy_candidates,
-    evaluate_recourse_aware_policy_candidates,
-    select_policy_from_replay,
+    evaluate_tuning_replay,
 )
 
 
@@ -658,37 +657,21 @@ def _run_pipeline_impl(config: AppConfig) -> dict[str, Any]:
     safety_policy_name = (
         "rcwe_probabilistic_safety" if "+rcwe" in selected_variant else "probabilistic_safety"
     )
-    tuning_base_results, tuning_schedules, tuning_requirements = evaluate_policy_candidates(
-        horizon=tuning_horizon,
-        horizon_forecast=tuning_forecast,
-        historical_reference=supervised[
-            pd.to_datetime(supervised["timestamp"], utc=True) <= tuning_origin
-        ],
-        agents=bundle.agents,
-        config=config,
-        safety_policy_name=safety_policy_name,
-        seed=config.project.seed + 100_000,
-        replications=config.queue.policy_tuning_replications,
+    tuning_base_results, tuning_policy_results, selected_policy, policy_selection_fallback_used = (
+        evaluate_tuning_replay(
+            tuning_horizon=tuning_horizon,
+            tuning_forecast=tuning_forecast,
+            historical_reference=supervised[
+                pd.to_datetime(supervised["timestamp"], utc=True) <= tuning_origin
+            ],
+            agents=bundle.agents,
+            config=config,
+            safety_policy_name=safety_policy_name,
+        )
     )
     tuning_base_results.sort_values("total_cost").to_csv(
         output_dir / "metrics" / "policy_selection_replay_base.csv",
         index=False,
-    )
-    tuning_policy_results, _, _ = evaluate_recourse_aware_policy_candidates(
-        base_results=tuning_base_results,
-        schedules=tuning_schedules,
-        requirements=tuning_requirements,
-        horizon=tuning_horizon,
-        agents=bundle.agents,
-        config=config,
-        seed=config.project.seed + 200_000,
-        replications=config.queue.policy_tuning_replications,
-    )
-    selected_policy, policy_selection_fallback_used = select_policy_from_replay(
-        tuning_policy_results
-    )
-    tuning_policy_results["selected_for_frozen_evaluation"] = (
-        tuning_policy_results["base_policy"] == selected_policy
     )
     tuning_policy_results.sort_values("total_cost").to_csv(
         output_dir / "metrics" / "policy_selection_replay.csv",
