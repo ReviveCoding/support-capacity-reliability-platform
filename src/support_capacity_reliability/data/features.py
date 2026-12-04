@@ -162,16 +162,17 @@ def build_recursive_feature_rows(
     skill_map = {value: index for index, value in enumerate(skills_list)}
     parameter_lookup = planning_parameters.set_index(["region", "skill"])
 
+    if regions_list and skills_list:
+        past = history.loc[pd.to_datetime(history["timestamp"], utc=True) < ts]
+        leaves = past.groupby([past["region"].astype(str), past["skill"].astype(str)], sort=False)
+
     rows: list[dict[str, object]] = []
     for region in regions_list:
         for skill in skills_list:
-            leaf_history = history[
-                (history["region"].astype(str) == region)
-                & (history["skill"].astype(str) == skill)
-                & (pd.to_datetime(history["timestamp"], utc=True) < ts)
-            ].sort_values("timestamp")
-            if leaf_history.empty:
+            positions = leaves.indices.get((region, skill))
+            if positions is None:
                 raise ValueError(f"No historical rows available for {region}/{skill} before {ts}")
+            leaf_history = past.iloc[positions].sort_values("timestamp")
 
             row: dict[str, object] = {
                 "timestamp": ts,
