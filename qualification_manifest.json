@@ -467,73 +467,73 @@
   "problems_found_and_fixed": [
     {
       "severity": "High",
-      "problem": "CLI\uac00 JSON\uc744 \ucd9c\ub825\ud55c \ub4a4 native-library shutdown\uc5d0\uc11c \uc885\ub8cc\ub418\uc9c0 \uc54a\uc744 \uc218 \uc788\uc74c",
-      "root_cause": "\uc7a5\uc2dc\uac04/solver pipeline\uc744 public interpreter\uc5d0\uc11c \uc9c1\uc811 \uc2e4\ud589\ud558\uac70\ub098 public CLI \uc804\uccb4\uc5d0 os._exit \uc6b0\ud68c\ub97c \uc801\uc6a9\ud558\uba74 lifecycle \ubc0f cleanup contract\uac00 \uae68\uc9d0",
-      "fix": "pipeline/doctor/model-bundle probe\ub9cc bounded isolated worker\uc5d0\uc11c \uc2e4\ud589\ud558\uace0 public CLI\ub294 \uc815\uc0c1 \uc885\ub8cc; timeout\u00b7partial-output\u00b7busy exit contract \ucd94\uac00",
-      "regression_test": "test_process_utils.py, test_runtime.py, test_doctor.py, test_cli.py \ubc0f \uc2e4\uc81c CLI \ubc18\ubcf5 \uc2e4\ud589",
+      "problem": "The CLI could hang during native library shutdown after emitting JSON.",
+      "root_cause": "Running long solver jobs in the public interpreter or bypassing cleanup with os._exit broke the command lifecycle.",
+      "fix": "Run pipeline, doctor and model-bundle probes in bounded worker processes. Let the public CLI exit normally and specify timeout, partial-output and busy exit behavior.",
+      "regression_test": "test_process_utils.py, test_runtime.py, test_doctor.py, test_cli.py and repeated CLI invocations",
       "result": "PASS"
     },
     {
       "severity": "High",
-      "problem": "Base install\uc774 \uc0ac\uc2e4\uc0c1 PyTorch\uc5d0 \uc228\uc740 \uc758\uc874",
-      "root_cause": "pipeline/factory\uc758 eager torch import\uc640 base dependencies\uc758 torch \uc120\uc5b8",
-      "fix": "lazy import\uc640 torch/chronos/full optional extras; CPU canonical path\ub294 LightGBM+RCWE \uc720\uc9c0",
+      "problem": "The base installation implicitly required PyTorch.",
+      "root_cause": "The pipeline and factory imported torch eagerly, and torch was listed as a base dependency.",
+      "fix": "Load torch lazily and offer torch, chronos and full extras. Keep LightGBM with RCWE as the standard CPU path.",
       "regression_test": "test_optional_dependencies.py, test_torch_model.py, clean Q2 base install/E2E",
       "result": "PASS"
     },
     {
       "severity": "High",
-      "problem": "Core report path\uc5d0\uc11c tabulate \ubbf8\uc120\uc5b8",
-      "root_cause": "DataFrame.to_markdown() \uc0ac\uc6a9\uacfc runtime manifest \ubd88\uc77c\uce58",
-      "fix": "tabulate>=0.9,<0.10\ub97c runtime dependency\uc640 doctor\uc5d0 \ucd94\uac00",
+      "problem": "The core report path lacked a declared tabulate dependency.",
+      "root_cause": "The runtime manifest did not cover DataFrame.to_markdown().",
+      "fix": "Add tabulate>=0.9,<0.10 to runtime dependencies and doctor checks.",
       "regression_test": "clean Q2 non-editable install + canonical E2E",
       "result": "PASS"
     },
     {
       "severity": "High",
-      "problem": "Unbounded latest dependency resolution\uc5d0\uc11c deterministic gate regression",
-      "root_cause": "NumPy 2.4/pandas 3.0/scikit-learn 1.9\uae4c\uc9c0 \ud5c8\uc6a9\ub418\uc5b4 \uac80\uc99d\ub418\uc9c0 \uc54a\uc740 \uc870\ud569\uc774 \uc120\ud0dd\ub428",
-      "fix": "\uac80\uc99d\ub41c minor-line upper bounds\uc640 exact Python 3.13 qualification constraints \ucd94\uac00; metric/split/threshold\ub294 \ubcc0\uacbd\ud558\uc9c0 \uc54a\uc74c",
-      "regression_test": "Q2/Q3 clean installs \ubc0f \ub3d9\uc77c WAPE/cost/config hash \ud655\uc778",
+      "problem": "Unbounded dependency resolution caused a deterministic gate regression.",
+      "root_cause": "The resolver admitted unqualified combinations through NumPy 2.4, pandas 3.0 and scikit-learn 1.9.",
+      "fix": "Bound supported minor versions and pin the Python 3.13 qualification environment. Keep metrics, splits and thresholds unchanged.",
+      "regression_test": "Clean Q2 and Q3 installations with matching WAPE, cost and configuration hash",
       "result": "PASS"
     },
     {
       "severity": "Medium",
-      "problem": "Module CLI\uc640 console-script --version \ubb38\uc790\uc5f4 \ubd88\uc77c\uce58",
-      "root_cause": "argparse version label\uc774 entrypoint\ub9c8\ub2e4 \ub2ec\ub790\uc74c",
-      "fix": "support-capacity 1.4.1rc2\ub85c \ud1b5\uc77c",
+      "problem": "The module CLI and console script reported different version strings.",
+      "root_cause": "The entry points used different argparse version labels.",
+      "fix": "Use support-capacity 1.4.1rc2 for both entry points.",
       "regression_test": "CLI tests + Q2/Q3 outside-repo version checks",
       "result": "PASS"
     },
     {
       "severity": "Medium",
-      "problem": "API request unknown fields\uac00 silently ignored",
-      "root_cause": "Pydantic request models\uc5d0 extra=forbid \ubbf8\uc124\uc815",
-      "fix": "\ubaa8\ub4e0 public request model\uc744 strict schema\ub85c \uc804\ud658",
+      "problem": "The API silently ignored unknown request fields.",
+      "root_cause": "The Pydantic request models did not forbid extra fields.",
+      "fix": "Reject unknown fields in every public request model.",
       "regression_test": "staffing/pipeline unknown-field 422 tests + real-socket failure injection",
       "result": "PASS"
     },
     {
       "severity": "Medium",
-      "problem": "Benchmark\uac00 qualification-owned SIGTERM(-15)\uc744 service failure\ub85c \uc624\ubd84\ub958",
-      "root_cause": "POSIX signal return-code semantics \ubbf8\ubc18\uc601",
-      "fix": "expected termination signal\uc744 \uba85\uc2dc\uc801\uc73c\ub85c \ud5c8\uc6a9\ud558\uace0 \ub2e4\ub978 nonzero\ub294 \uc2e4\ud328",
+      "problem": "The benchmark classified its own SIGTERM (-15) as a service failure.",
+      "root_cause": "The checker did not interpret POSIX signal return codes.",
+      "fix": "Accept the expected termination signal explicitly and fail on any other nonzero return code.",
       "regression_test": "test_benchmark_api.py + exact 200-request benchmark",
       "result": "PASS"
     },
     {
       "severity": "Medium",
-      "problem": "Clean copy\uc5d0 __pycache__\uac00 \ud3ec\ud568\ub418\uc5b4 traceback path\uac00 \uc774\uc804 workspace\ub97c \uac00\ub9ac\ud0b4",
-      "root_cause": "clean-room copy exclusion \ubd88\uc644\uc804",
-      "fix": "cache/bytecode \uc81c\uc678 \ud6c4 \ubaa8\ub4e0 \uc774\uc804 evidence \ubb34\ud6a8\ud654 \ubc0f clean reset",
-      "regression_test": "\uc0c8 Unicode/space path\uc758 import/traceback/source path \uc810\uac80",
+      "problem": "Copied bytecode caches caused tracebacks to point to an earlier workspace.",
+      "root_cause": "The clean-copy exclusions missed cache files.",
+      "fix": "Exclude caches and bytecode, invalidate the earlier evidence and repeat qualification from a clean copy.",
+      "regression_test": "Check import, traceback and source paths in a new directory containing Unicode and spaces.",
       "result": "PASS"
     },
     {
       "severity": "Medium",
-      "problem": "release_candidate_handoff.json\uc774 rc1 fingerprint\ub97c \uac00\ub9ac\ud0b4",
-      "root_cause": "qualification \uc218\uc815 \ud6c4 handoff \ubbf8\uc7ac\uc0dd\uc131",
-      "fix": "\ucd5c\uc885 frozen source\uc5d0\uc11c handoff\uc640 dependency snapshot/checksum \uc7ac\uc0dd\uc131",
+      "problem": "The release_candidate_handoff.json file referenced the rc1 fingerprint.",
+      "root_cause": "The handoff was not regenerated after the qualification fixes.",
+      "fix": "Regenerate the handoff, dependency snapshot and checksums from the final frozen source.",
       "regression_test": "handoff referenced-file checksum validation",
       "result": "PASS"
     }
