@@ -109,3 +109,5 @@ A completed run publishes `run_summary.json`, `artifact_index.json`, model-bundl
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+[Technical report](TECHNICAL_REPORT.md)
