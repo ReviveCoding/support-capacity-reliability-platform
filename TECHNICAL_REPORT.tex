@@ -1,0 +1,190 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Six-hour staffing shifts under matched contact demand},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize support-capacity-reliability-platform}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Six-hour staffing shifts under matched contact demand}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Six-hour staffing shifts under matched contact demand\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+The support-capacity study compares a legacy schedule with a six-hour shift design on the same synthetic 24-hour workload. A more flexible schedule may reduce cost while leaving some intervals impossible to staff. The comparison therefore reports both the change in feasibility and the unresolved violations.
+
+\sub{Main finding}
+
+The schedule comparison reports 43 fewer hard violations. The gross number resolved can exceed 43 when a new schedule creates violations elsewhere. A matched interval audit would distinguish those two cases.
+
+\sub{Matched replay}
+
+Distinguish intended demand, contacts offered to the queue, contacts served and abandoned work. A staffing policy changes the served count. Using only served work as the next demand target can hide the very shortfall a new plan should correct. The frozen queue replay uses offered contacts.
+
+The archived comparison verifies exact equality of agent and interval inputs, split manifests and frozen and fixed-origin predictions. One comparison holds the probabilistic safety policy fixed. The selected-system comparison below allows policy selection and bounded intraday recourse. Its effect includes those choices.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Legacy and six-hour schedules & Hard constraints and simulated cost & 24-hour replay \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/tree/85c2fde1fffb74dfbf4ca091665818450d4d5047}{\texttt{85c2fde1fffb}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Selected systems}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.46253\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.26874\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.26874\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Measure & \bfseries\color{Teal} Legacy & \bfseries\color{Teal} Six-hour shifts \\
+\midrule
+Hard violations & 61 & 18 \\
+Schedule feasibility & 59.87\% & 92.04\% \\
+Simulated cost & 67,367.01 & 48,729.00 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The newer system removes 43 violations, raises feasibility by 32.17 percentage points and saves 18,638.01 simulated cost units, or 27.67\%. It uses 11 recourse actions. Even after those interventions, 18 hard violations remain. The comparison passes the checks for avoiding deterioration on the tracked measures. The selected system remains at {\small\texttt{ITERATE}} because absolute feasibility still matters.
+
+\sub{Numerical check}
+
+\mathline{67367.01-48729.00=18638.01}
+
+The 27.67\% relative saving divides by legacy cost. Feasibility instead changes by 32.17 percentage points. A lower cost per served contact would be harder to interpret because the schedule also changes the number served.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{How many violations were resolved?}
+
+Suppose each violation has a stable key combining interval, skill and constraint. Denote the sets under legacy and selected schedules by $L$ and $S$. Every matched key counts once. The calculation requires aligned definitions for all constraints.
+
+\sub{Proposition}
+
+If $r$ violations persist under both plans, the number resolved is $61-r$ and the number newly introduced is $18-r$. Hence at least 43 distinct legacy violations disappear.
+
+\mathline{|L\setminus S|-|S\setminus L|=|L|-|S|=43,\qquad 0\le r\le18 .}
+
+\textbf{Derivation.} Decompose each set into its common and exclusive parts. Subtract the cardinalities to cancel the intersection. An intersection cannot contain more members than the smaller set. If one interval can carry multiple violations, the key must retain the constraint ID or these counts need not be preserved.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Persistent violations & \bfseries\color{Teal} Resolved & \bfseries\color{Teal} New \\
+\midrule
+0 & 61 & 18 \\
+4 & 57 & 14 \\
+9 & 52 & 9 \\
+14 & 47 & 4 \\
+18 & 43 & 0 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The rows illustrate alternative overlaps consistent with the totals when enough keys exist. The last row would mean every remaining breach already existed under the earlier plan. Establishing that case requires the matched violation ledger.
+
+\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+\kicker{Audit unit\quad staffing interval}
+
+Join the profiles before the first intervention and verify equality of offered demand. Reconstruct planned headcount, post-recourse headcount and each hard constraint by interval. Compare violations with and without the 11 actions to separate coverage from the effect of intervention.
+
+\sub{Statistical considerations}
+
+At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
+
+For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
+
+\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
+
+Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
+
+Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
+
+\sub{Reproduction}
+
+Verify input identities before comparing the two schedules. Use fresh output destinations for the archived configurations and compare the fixed-policy result before the selected-system result. The smaller canonical smoke scenario reaches {\small\texttt{PASS\_WITH\_RECOURSE}} under different staffing assumptions. That decision cannot replace the full-scale outcome. The cost contrast is a simulator result and does not estimate a realized payroll saving.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{support-capacity-reliability-platform}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/blob/85c2fde1fffb74dfbf4ca091665818450d4d5047/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/blob/85c2fde1fffb74dfbf4ca091665818450d4d5047/docs/validation/microshift_fullscale_20260701/README.md}{docs/\allowbreak{}validation/\allowbreak{}microshift\_\allowbreak{}fullscale\_\allowbreak{}20260701/\allowbreak{}README.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/blob/85c2fde1fffb74dfbf4ca091665818450d4d5047/docs/validation/microshift_fullscale_20260701/fullscale/fullscale_microshift_confirmation.json}{docs/\allowbreak{}validation/\allowbreak{}microshift\_\allowbreak{}fullscale\_\allowbreak{}20260701/\allowbreak{}fullscale/\allowbreak{}fullscale\_\allowbreak{}microshift\_\allowbreak{}confirmation.json}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/blob/85c2fde1fffb74dfbf4ca091665818450d4d5047/docs/methodology.md}{docs/\allowbreak{}methodology.md}}
+
+\endgroup
+
+\sub{Methods and data}
+
+Scenario planning [M1] and time-ordered validation [M2] motivate holding demand fixed. Selection on favorable replay outcomes [M3] can change apparent policy quality. The fixed-policy comparison and the selected-system comparison serve distinct purposes.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.1137/S1052623499363220}{A. Kleywegt, A. Shapiro and T. Homem-de-Mello (2002). The Sample Average Approximation Method for Stochastic Discrete Optimization. SIAM J. Optim. 10.1137/S1052623499363220}}
+
+\entry{M2}{\href{https://otexts.com/fpp3/tscv.html}{R. J. Hyndman and G. Athanasopoulos (2021). Time series cross-validation. Forecasting: Principles and Practice, 3rd ed., section 5.10.}}
+
+\entry{M3}{\href{https://doi.org/10.1287/mnsc.1050.0451}{J. Smith and R. Winkler (2006). The Optimizer's Curse: Skepticism and Postdecision Surprise in Decision Analysis. Management Science. 10.1287/mnsc.1050.0451}}
+
+\entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/support-capacity-reliability-platform}{ReviveCoding / support-capacity-reliability-platform}\par}
+
+\end{document}
