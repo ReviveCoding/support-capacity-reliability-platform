@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize support-capacity-reliability-platform}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Six-hour staffing shifts under matched contact demand}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Six-hour staffing shifts under matched contact demand\par}
 
@@ -46,11 +52,11 @@
 
 The support-capacity study compares a legacy schedule with a six-hour shift design on the same synthetic 24-hour workload. A more flexible schedule may reduce cost while leaving some intervals impossible to staff. The comparison therefore reports both the change in feasibility and the unresolved violations.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 The schedule comparison reports 43 fewer hard violations. The gross number resolved can exceed 43 when a new schedule creates violations elsewhere. A matched interval audit would distinguish those two cases.
 
-\sub{Matched replay}
+\section{Matched replay}
 
 Distinguish intended demand, contacts offered to the queue, contacts served and abandoned work. A staffing policy changes the served count. Using only served work as the next demand target can hide the very shortfall a new plan should correct. The frozen queue replay uses offered contacts.
 
@@ -67,11 +73,27 @@ Legacy and six-hour schedules & Hard constraints and simulated cost & 24-hour re
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/tree/85c2fde1fffb74dfbf4ca091665818450d4d5047}{\texttt{85c2fde1fffb}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{Offered work and the staffing decision}
+
+At each interval forecast offered contacts by skill group. The handled count is censored by staffing and abandonment. A forecast trained on fulfilled work can mistake a constrained queue for a low-demand interval. The fixed-origin procedure uses shifted target lags and rolling summaries, lagged handle time, patience and shrinkage, and known calendar and skill fields. As the forecast horizon advances, updates must use earlier predictions where future observations would otherwise enter a lag.
+
+\subsection{Translating workload into a capacity constraint}
+
+For $A$ contacts, average handle time $h$ seconds, interval length $L$ seconds, shrinkage $s$ and target occupancy $u$, a workload lower bound on scheduled agents is
+
+\mathline{n\geq\left\lceil {Ah\over L(1-s)u}\right\rceil,\qquad 0\leq s<1,\quad 0<u\leq1.}
+
+The numerator is total work and the denominator the allowed work per scheduled agent. Division and integer rounding prove necessity in this aggregate planning approximation. The same number of calls can arrive in a burst. Available skills may also differ within a shift, so this constraint is insufficient for a waiting-time target.
+
+Let $x_j$ count agents assigned to legal shift pattern $j$ and $H_{tj}$ indicate usable coverage after breaks. At interval $t$, deficits can be represented by $d_t\geq n_t-\sum_j H_{tj}x_j$ and $d_t\geq0$. The objective combines assignment cost and shortfall charges subject to employee and skill constraints. A shorter pattern can improve feasibility by moving labor to a peak. It can also increase handoffs or leave an interval uncovered. The observed effect depends on the admissible patterns and intraday changes.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -98,7 +120,37 @@ The 27.67\% relative saving divides by legacy cost. Feasibility instead changes 
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{How many violations were resolved?}
+
+
+\section{What the schedule change alone explains}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.11\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.13\dimexpr\linewidth-54pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Cost & \bfseries\color{Teal} Violations & \bfseries\color{Teal} Feasible & \bfseries\color{Teal} Wait & \bfseries\color{Teal} Abandon & \bfseries\color{Teal} Service \\
+\midrule
+Fixed legacy & 62145 & 58 & 61.33\% & 158.4 & 12.88\% & 81.13\% \\
+Fixed short & 56638 & 39 & 82.82\% & 75.0 & 8.53\% & 88.35\% \\
+Selected legacy & 67367 & 61 & 59.87\% & 171.5 & 14.23\% & 78.56\% \\
+Selected short & 48729 & 18 & 92.04\% & 2.6 & 1.72\% & 97.61\% \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Wait is the upper 95\% bound on the 95th percentile in seconds. Abandon is the upper bound on abandonment and service is the lower bound on service level. The fixed comparison uses the probabilistic safety policy and four recorded replications per arm. It lowers simulated cost by 5,507 and hard violations by 19. The upper waiting measure falls by 83.34 seconds. These estimates isolate the schedule contrast under a common policy.
+
+The selected-system comparison changes policies and permits bounded recourse. Relative to the fixed comparison its saving is larger by 13,131.01. Subtracting the two gains does not isolate the effect of recourse. The legacy comparator itself changes by 5,221.75 and the short-shift system moves in the opposite direction by 7,909.26.
+
+\subsection{What a full decomposition would require}
+
+For schedule $g$ and policy $p$ let $C_{gp}$ be cost on the same demand path. With two schedules and two policies define the interaction
+
+\mathline{I=(C_{11}-C_{01})-(C_{10}-C_{00}).}
+
+A nonzero interaction means the schedule advantage depends on the staffing policy. Evaluating the cross-cells while holding recourse rules fixed identifies it directly. To isolate recourse add an enabled and disabled run within each cell and preserve arrivals, patience and service draws. The observed selected-system contrast alone cannot recover those missing cells.
+
+A reduction in violations is not equivalent to feasibility of every schedule. Review the 18 surviving failures by constraint and interval. The 11 recourse actions may address more than one interval each, so dividing the total 43 resolved violations by 11 would not estimate a marginal action effect.
+
+\section{How many violations were resolved?}
 
 Suppose each violation has a stable key combining interval, skill and constraint. Denote the sets under legacy and selected schedules by $L$ and $S$. Every matched key counts once. The calculation requires aligned definitions for all constraints.
 
@@ -127,35 +179,55 @@ If $r$ violations persist under both plans, the number resolved is $61-r$ and th
 
 The rows illustrate alternative overlaps consistent with the totals when enough keys exist. The last row would mean every remaining breach already existed under the earlier plan. Establishing that case requires the matched violation ledger.
 
-\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+
+\section{Experimental design and earlier evidence}
+
+\subsection{Workload, capacity and controllable recourse}
+
+{\small\sffamily\color{Muted}A1, p. 4\par}\nopagebreak
+
+Support operations must balance demand coverage, employee availability, shift-hour constraints, queue performance, service-level risk, abandonment risk, and labor cost. A simple forecast model or single capacity estimate is insufficient because operational value depends on whether a schedule is implementable and remains reliable under demand variation.
+
+Queue simulation with service level, abandonment, wait time, total cost, feasibility, and hard-violation measures.
+
+Policy replay across fixed-ratio, point-forecast, and probabilistic-safety policies with noncompensatory selection gates.
+
+Recourse layer can apply constrained staffing actions during the simulated operating day.
+
+This is a synthetic operational replay. The confirmed full-scale run uses 120 agents, 180 days of data, 30-minute intervals, a 336-interval forecast horizon, 24-hour queue simulations, 20 queue replications, 250 scenarios, and a fixed project seed of 2026. The legacy and micro-shift arms share the same frozen LightGBM configuration and operational evidence. Only shift duration differs in the paired contract.
+
+\subsection{The comparison that fixes the safety policy}
+
+{\small\sffamily\color{Muted}A1, pp. 6, 7\par}\nopagebreak
+
+The evidence is structured to distinguish comparable operational effect from a broader end-to-end system outcome. Both comparisons share the same agent artifacts, intervals, split manifest, frozen test predictions, fixed-origin predictions, LightGBM forecasting configuration, queue simulation configuration, and scenario framework. Identity checks report exact matches for all retained core artifacts.
+
+The system uses noncompensatory checks rather than allowing a cheap schedule to be accepted despite worse service or abandonment. For both policy-fixed and selected-system comparisons, the micro-shift system had to be not worse on all required operational outcomes: hard violations, schedule feasibility, total cost, abandonment UCB95, service-level LCB95, and p95 wait UCB95. Both comparison gate sets passed.
+
+The selected-system comparison is the strongest summary of the project's realized offline decision outcome. The legacy arm selected probabilistic\_\allowbreak{}safety plus intraday recourse. The micro-shift arm selected point\_\allowbreak{}forecast plus intraday recourse. Both arms use the LightGBM selected variant and remain labeled ITERATE because residual hard violations persist.
+
+With the probabilistic-safety policy and intraday-recourse stack fixed across both designs, the 6-hour schedule improved every required noncompensatory measure. This comparison provides the cleanest evidence that the micro-shift design materially improved operational behavior independent of switching the selected policy.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad staffing interval}
 
 Join the profiles before the first intervention and verify equality of offered demand. Reconstruct planned headcount, post-recourse headcount and each hard constraint by interval. Compare violations with and without the 11 actions to separate coverage from the effect of intervention.
 
-\sub{Statistical considerations}
-
-At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
-
-For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
-
-\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
-
-Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
-
-Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
-
 \sub{Reproduction}
 
 Verify input identities before comparing the two schedules. Use fresh output destinations for the archived configurations and compare the fixed-policy result before the selected-system result. The smaller canonical smoke scenario reaches {\small\texttt{PASS\_WITH\_RECOURSE}} under different staffing assumptions. That decision cannot replace the full-scale outcome. The cost contrast is a simulator result and does not estimate a realized payroll saving.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{support-capacity-reliability-platform}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/blob/85c2fde1fffb74dfbf4ca091665818450d4d5047/README.md}{Project documentation}}
 
@@ -165,13 +237,25 @@ Verify input identities before comparing the two schedules. Use fresh output des
 
 \entry{R4}{\href{https://github.com/ReviveCoding/support-capacity-reliability-platform/blob/85c2fde1fffb74dfbf4ca091665818450d4d5047/docs/methodology.md}{docs/\allowbreak{}methodology.md}}
 
+
+
+\entry{A1}{Jinwoo Bae. \emph{Support Capacity Reliability}. Author archive. Page references identify the material adapted in the experimental account.}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Scenario planning [M1] and time-ordered validation [M2] motivate holding demand fixed. Selection on favorable replay outcomes [M3] can change apparent policy quality. The fixed-policy comparison and the selected-system comparison serve distinct purposes.
 
+
+
+\textsf{\color{Teal}[S1]} Contact arrivals, delay, abandonment and available staffing are different measurements of one queueing system.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1137/S1052623499363220}{A. Kleywegt, A. Shapiro and T. Homem-de-Mello (2002). The Sample Average Approximation Method for Stochastic Discrete Optimization. SIAM J. Optim. 10.1137/S1052623499363220}}
 
@@ -181,9 +265,15 @@ Scenario planning [M1] and time-ordered validation [M2] motivate holding demand 
 
 \entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1287/msom.5.2.79.16071}{Noah Gans, Ger Koole and Avishai Mandelbaum (2003). Telephone call centers. Tutorial, review, and research prospects. Manufacturing \& Service Operations Management 5, 79-141.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/support-capacity-reliability-platform}{ReviveCoding / support-capacity-reliability-platform}\par}
 

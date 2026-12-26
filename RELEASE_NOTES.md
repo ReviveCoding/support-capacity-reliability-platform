@@ -25,6 +25,8 @@ Six-hour staffing shifts under matched contact demand
 
 The schedule comparison reports 43 fewer hard violations. The gross number resolved can exceed 43 when a new schedule creates violations elsewhere. A matched interval audit would distinguish those two cases.
 
+The expanded edition includes “Offered work and the staffing decision” and the supporting calculations (6 pages).
+
 [PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
 
 Build the PDF from the repository root with two runs of `pdflatex TECHNICAL_REPORT.tex`.
