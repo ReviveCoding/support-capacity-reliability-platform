@@ -8,9 +8,13 @@ A reliability-first, offline Applied Science framework that converts uncertain s
 
 > **Claim boundary:** all canonical outcomes are offline synthetic operational replay. No AWS internal, customer, or proprietary contact-center data is used, and simulated cost, SLA, abandonment, and staffing results are not live business impact.
 
+## Six-hour shifts under the same 24-hour workload
+
+In a paired simulation with identical agent and interval inputs, the selected six-hour system raised schedule feasibility from 59.87% to 92.04% and reduced simulated cost by 27.67% relative to the legacy system. Hard violations fell from 61 to 18. The decision remained `ITERATE`. The comparison includes policy selection and 11 intraday adjustments. [Matched replay](TECHNICAL_REPORT.md)
+
 ## Validated snapshot
 
-The figures and metrics below are generated from the exact GitHub-hosted smoke and negative-gate artifacts for commit [`e66caf8`](https://github.com/ReviveCoding/support-capacity-reliability-platform/commit/e66caf8cef9b6cefa677a0d90e29d010b79ae9a5), CI run [`28462033837`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033837), and CodeQL run [`28462033948`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033948).
+The smoke-test figures and metrics in this section are generated from the exact GitHub-hosted smoke and negative-gate artifacts for commit [`e66caf8`](https://github.com/ReviveCoding/support-capacity-reliability-platform/commit/e66caf8cef9b6cefa677a0d90e29d010b79ae9a5), CI run [`28462033837`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033837), and CodeQL run [`28462033948`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033948).
 
 | Forecast reliability | Decision reliability | Queue outcome | Release outcome |
 |---|---|---|---|
