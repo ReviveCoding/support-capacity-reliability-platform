@@ -4,13 +4,13 @@
 [![CodeQL](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/ReviveCoding/support-capacity-reliability-platform?display_name=tag&label=release)](https://github.com/ReviveCoding/support-capacity-reliability-platform/releases/tag/v1.4.1rc2-windows-qualified-v25)
 
-The Reference-Conditioned Workload Envelope (RCWE) uses comparable workloads to project contact demand and widens the range when few reference cases are available. The platform optimizes capacity and shifts, replays a multi-skill contact center and tests bounded same-day adjustments before accepting a schedule.
+The [Reference-Conditioned Workload Envelope (RCWE)](src/support_capacity_reliability/reliability/rcwe.py) adjusts a demand forecast toward a weighted average of similar past workloads. When the closest matches are distant, RCWE gives them less weight and widens the prediction interval. The platform optimizes capacity and shifts, replays a multi-skill contact center and tests bounded same-day adjustments before accepting a schedule.
 
 > **Claim boundary:** all canonical outcomes are offline synthetic operational replay. No AWS internal, customer, or proprietary contact-center data is used, and simulated cost, SLA, abandonment, and staffing results are not live business impact.
 
 ## Six-hour shifts under the same 24-hour workload
 
-In a paired simulation with identical agent and interval inputs, the selected six-hour system raised schedule feasibility from 59.87% to 92.04% and reduced simulated cost by 27.67% relative to the legacy system. Hard violations fell from 61 to 18. The comparison includes policy selection and 11 intraday adjustments, so it cannot isolate the effect of shift length alone. The decision remained `ITERATE`. [Matched replay](TECHNICAL_REPORT.md)
+In a 24-hour simulation with identical agent inputs and synthetic demand, the selected six-hour system raised schedule feasibility from 59.87% to 92.04% and reduced simulated cost by 27.67% relative to the legacy system. Hard violations fell from 61 to 18. The comparison includes policy selection and 11 intraday adjustments, so it cannot isolate the effect of shift length alone. The decision remained `ITERATE`. [Matched replay](TECHNICAL_REPORT.md)
 
 ## Validated snapshot
 
