@@ -4,17 +4,17 @@
 [![CodeQL](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/ReviveCoding/support-capacity-reliability-platform?display_name=tag&label=release)](https://github.com/ReviveCoding/support-capacity-reliability-platform/releases/tag/v1.4.1rc2-windows-qualified-v25)
 
-A reliability-first, offline Applied Science framework that converts uncertain support demand into tested contact-center workforce decisions. The pipeline compares forecasting candidates, applies the Reference-Conditioned Workload Envelope (RCWE), creates coherent operating scenarios, optimizes capacity and schedules, evaluates a multi-skill queueing digital twin, applies bounded intraday recourse, and only publishes a decision after a fail-closed release gate.
+The Reference-Conditioned Workload Envelope (RCWE) uses comparable workloads to project contact demand and widens the range when few reference cases are available. The platform optimizes capacity and shifts, replays a multi-skill contact center and tests bounded same-day adjustments before accepting a schedule.
 
 > **Claim boundary:** all canonical outcomes are offline synthetic operational replay. No AWS internal, customer, or proprietary contact-center data is used, and simulated cost, SLA, abandonment, and staffing results are not live business impact.
 
 ## Six-hour shifts under the same 24-hour workload
 
-In a paired simulation with identical agent and interval inputs, the selected six-hour system raised schedule feasibility from 59.87% to 92.04% and reduced simulated cost by 27.67% relative to the legacy system. Hard violations fell from 61 to 18. The decision remained `ITERATE`. The comparison includes policy selection and 11 intraday adjustments. [Matched replay](TECHNICAL_REPORT.md)
+In a paired simulation with identical agent and interval inputs, the selected six-hour system raised schedule feasibility from 59.87% to 92.04% and reduced simulated cost by 27.67% relative to the legacy system. Hard violations fell from 61 to 18. The comparison includes policy selection and 11 intraday adjustments, so it cannot isolate the effect of shift length alone. The decision remained `ITERATE`. [Matched replay](TECHNICAL_REPORT.md)
 
 ## Validated snapshot
 
-The smoke-test figures and metrics in this section are generated from the exact GitHub-hosted smoke and negative-gate artifacts for commit [`e66caf8`](https://github.com/ReviveCoding/support-capacity-reliability-platform/commit/e66caf8cef9b6cefa677a0d90e29d010b79ae9a5), CI run [`28462033837`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033837), and CodeQL run [`28462033948`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033948).
+The following smoke test is a separate CI example. The smoke-test figures and metrics in this section are generated from the exact GitHub-hosted smoke and negative-gate artifacts for commit [`e66caf8`](https://github.com/ReviveCoding/support-capacity-reliability-platform/commit/e66caf8cef9b6cefa677a0d90e29d010b79ae9a5), CI run [`28462033837`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033837), and CodeQL run [`28462033948`](https://github.com/ReviveCoding/support-capacity-reliability-platform/actions/runs/28462033948).
 
 | Forecast reliability | Decision reliability | Queue outcome | Release outcome |
 |---|---|---|---|
